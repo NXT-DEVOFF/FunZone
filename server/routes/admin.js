@@ -5,7 +5,7 @@ const crypto = require('node:crypto');
 const multer = require('multer');
 const { db, DATA_DIR, nowIso, parseJson, getSetting, setSetting, dateKey, startOfWeek, startOfMonth, transaction } = require('../db');
 const { serializeUser, rouletteDailyLimit, lastNDates } = require('../game');
-const { cleanString, env, discordEnv, discordEnvOverrides, getDiscordConfig, getBotToken, getDiscordBotToken } = require('../auth');
+const { cleanString, env, discordEnv, discordEnvOverrides, getDiscordConfig, getBotToken, getDiscordBotToken, discordApiBase } = require('../auth');
 const { SHOP_CATEGORIES, SHOP_RARITIES, FRAME_STYLES, FRAME_VALUES, serializeShopItem } = require('../shop');
 
 const router = express.Router();
@@ -1389,7 +1389,7 @@ router.post('/settings/discord/test-bot', async (req, res) => {
   const token = getDiscordBotToken() || env('BOT_API_TOKEN');
   if (!token) return res.status(400).json({ ok: false, error: 'Aucun jeton bot enregistré. Enregistre un jeton puis réessaie.' });
   try {
-    const response = await fetch('https://discord.com/api/v10/users/@me', {
+    const response = await fetch(`${discordApiBase()}/v10/users/@me`, {
       headers: { Authorization: `Bot ${token}` },
       signal: AbortSignal.timeout(8000),
     });

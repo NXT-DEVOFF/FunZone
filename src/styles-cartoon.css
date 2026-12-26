@@ -552,6 +552,7 @@ textarea { min-height: 84px; line-height: 1.5; }
 .promo-link { color: #1c5fb8; font-weight: 700; }
 .promo-link:hover { color: var(--ink); }
 .sidebar-foot { color: #7a7265; font-weight: 600; }
+.promo-activity-tag { display: inline-flex; align-items: center; justify-content: center; gap: 7px; width: 100%; padding: 8px 12px; background: var(--mint-soft); border: 2px solid var(--ink); border-radius: 12px; box-shadow: 0 3px 0 var(--ink); font-family: var(--font-display); font-weight: 600; font-size: 13px; color: var(--ink); }
 
 .topbar {
   height: 74px;

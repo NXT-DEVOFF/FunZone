@@ -5,7 +5,7 @@ import {
   ArrowLeft, Check, Clock, Copy, Crown, Hash, Info, Link2, LoaderCircle, LogOut, Play, RotateCcw,
   Search, Send, Sparkles, Swords, Target, Trophy, UserPlus, Users, WifiOff, X, Zap,
 } from 'lucide-react';
-import { api } from '../api.js';
+import { api, socketAuthOptions } from '../api.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useToast } from '../context/ToastContext.jsx';
 import { copyToClipboard, formatNumber } from '../utils.js';
@@ -93,7 +93,7 @@ export default function Room() {
       setNow(Date.now());
       setLoading(false);
 
-      socket = io({ withCredentials: true });
+      socket = io(socketAuthOptions());
       socketRef.current = socket;
 
       socket.on('connect', () => {

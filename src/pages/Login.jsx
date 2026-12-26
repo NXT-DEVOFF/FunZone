@@ -17,7 +17,7 @@ const AUTH_ERRORS = {
 };
 
 export default function Login() {
-  const { user, login, register } = useAuth();
+  const { user, login, register, activityActive, activityError, activityBusy, activityLogin } = useAuth();
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const [mode, setMode] = useState('login');
@@ -74,7 +74,9 @@ export default function Login() {
     <div className="auth-page">
       <div className="auth-topbar">
         <Logo to="/" />
-        <Link to="/" className="btn btn-ghost btn-sm"><ArrowLeft size={16} /> Retour à l’accueil</Link>
+        {!activityActive && (
+          <Link to="/" className="btn btn-ghost btn-sm"><ArrowLeft size={16} /> Retour à l’accueil</Link>
+        )}
       </div>
 
       <div className="auth-card glass">
@@ -108,10 +110,21 @@ export default function Login() {
           )}
 
           <div className="auth-divider"><span>ou avec Discord</span></div>
-          <a href="/api/auth/discord" className="btn btn-discord btn-block">
-            <DiscordIcon size={18} /> Connexion Discord
-          </a>
-          <p className="auth-note"><LockKeyhole size={13} /> Connexion sécurisée · session chiffrée · aucune donnée revendue.</p>
+          {activityActive ? (
+            <>
+              <button type="button" className="btn btn-discord btn-block" onClick={activityLogin} disabled={Boolean(busy) || activityBusy}>
+                {activityBusy ? <LoaderCircle size={18} className="spin" /> : <DiscordIcon size={18} />} Connexion Discord
+              </button>
+              <p className="auth-note"><ShieldCheck size={13} /> Activité Discord · connexion automatique avec ton compte Discord.</p>
+            </>
+          ) : (
+            <>
+              <a href="/api/auth/discord" className="btn btn-discord btn-block">
+                <DiscordIcon size={18} /> Connexion Discord
+              </a>
+              <p className="auth-note"><LockKeyhole size={13} /> Connexion sécurisée · session chiffrée · aucune donnée revendue.</p>
+            </>
+          )}
         </aside>
 
         <section className="auth-form-panel">
@@ -127,7 +140,10 @@ export default function Login() {
           <h2>{mode === 'login' ? 'Content de te revoir !' : 'Bienvenue dans l’arène'}</h2>
           <p className="auth-sub">{mode === 'login' ? 'Entre tes identifiants FunZone pour continuer.' : 'Crée ton compte joueur en quelques secondes.'}</p>
 
-          {authError && !error && (
+          {activityError && !error && (
+            <div className="form-alert" role="alert">{activityError}</div>
+          )}
+          {authError && !error && !activityError && (
             <div className="form-alert" role="alert">{AUTH_ERRORS[authError] || 'La connexion a échoué. Réessaie.'}</div>
           )}
           {error && <div className="form-alert" role="alert">{error}</div>}

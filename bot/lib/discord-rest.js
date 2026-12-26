@@ -79,14 +79,29 @@ function createDiscordRest({ token, fetchImpl = globalThis.fetch, timeoutMs = 15
   return {
     request,
     getCurrentUser: () => request('GET', '/users/@me'),
-    registerCommands: (applicationId, commands, guildId = null) =>
-      request(
-        'PUT',
-        guildId
-          ? `/applications/${encodeURIComponent(applicationId)}/guilds/${encodeURIComponent(guildId)}/commands`
-          : `/applications/${encodeURIComponent(applicationId)}/commands`,
-        commands
-      ),
+    listGlobalCommands: (applicationId) =>
+      request('GET', `/applications/${encodeURIComponent(applicationId)}/commands`),
+    registerCommands: async (applicationId, commands, guildId = null) => {
+      const base = `/applications/${encodeURIComponent(applicationId)}`;
+      if (guildId) {
+        return request('PUT', `${base}/guilds/${encodeURIComponent(guildId)}/commands`, commands);
+      }
+      // Un écrasement global doit conserver la commande d'entrée « Lancer » créée par
+      // Discord quand l'activité est activée (sinon Discord refuse l'opération : code 50240).
+      const existing = await request('GET', `${base}/commands`);
+      const entryPoints = (Array.isArray(existing) ? existing : [])
+        .filter((command) => command && command.type === 4)
+        .map((command) => ({
+          ...(command.id ? { id: command.id } : {}),
+          name: command.name,
+          description: command.description,
+          type: 4,
+          handler: command.handler ?? 2,
+          ...(command.integration_types ? { integration_types: command.integration_types } : {}),
+          ...(command.contexts ? { contexts: command.contexts } : {}),
+        }));
+      return request('PUT', `${base}/commands`, [...commands, ...entryPoints]);
+    },
     sendMessage: (channelId, payload) => request('POST', `/channels/${encodeURIComponent(channelId)}/messages`, payload),
     deferInteraction: (interactionId, interactionToken, ephemeral = false) =>
       request(

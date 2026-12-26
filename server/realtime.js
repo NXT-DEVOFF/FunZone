@@ -1,6 +1,6 @@
 const { Server } = require('socket.io');
 const { db, nowIso, parseJson, shuffle } = require('./db');
-const { userFromCookieHeader } = require('./auth');
+const { userFromCookieHeader, userFromToken } = require('./auth');
 const { levelInfo, award, trackEvent } = require('./game');
 const { userChannel, setNotificationServer } = require('./notifications');
 
@@ -304,7 +304,9 @@ function initRealtime(httpServer) {
 
   io.use((socket, next) => {
     try {
-      const user = userFromCookieHeader(socket.handshake.headers.cookie || '');
+      // Jeton Bearer (activité Discord) ou cookie de session classique.
+      const authToken = typeof socket.handshake.auth?.token === 'string' ? socket.handshake.auth.token.trim() : '';
+      const user = authToken ? userFromToken(authToken) : userFromCookieHeader(socket.handshake.headers.cookie || '');
       if (!user) return next(new Error('unauthorized'));
       if (user.banned) return next(new Error('banned'));
       socket.user = { id: user.id, username: user.username, display_name: user.display_name };

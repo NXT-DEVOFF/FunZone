@@ -147,13 +147,14 @@ La commande lance la suite complète avec le lanceur de tests intégré à Node 
 - `tests/anticheat.test.cjs` — anti-triche : anciennes routes `/memory/complete` et `/reflex/complete` supprimées (404), cartes de mémoire révélées une par une, coups, durée, score et récompense exacte calculés par le serveur, valeurs de score envoyées par le client ignorées, double retour de carte ou carte déjà appariée refusé, parties isolées par joueur, faux départ et temps de réaction calculés côté serveur pour les réflexes.
 - `tests/realtime.test.cjs` — salons temps réel (Socket.IO) : refus des connexions sans session, création, invitation et acceptation, noms d'équipes, refus des non-membres, partie de 5 manches avec scores en direct, réponses invalides ou en double refusées, vainqueur et MVP, récompenses créditées (+20 pts/+50 XP pour tous, +40 pts/+100 XP pour l'équipe gagnante), relance du salon, puis cycle de vie d'un salon (exclusion, départ, transfert d'hôte, suppression).
 - `tests/notifications.test.cjs` — notifications en direct (Socket.IO) : invitation de salon ciblée sur l'invité (toast et liste poussés, aucun autre joueur prévenu), disparition en direct après refus, acceptation, connexion par code, démarrage de la partie ou suppression du salon ; défi personnel terminé notifié au seul joueur concerné, mission communautaire terminée notifiée à tous les joueurs connectés, aucune notification en double pour un défi déjà terminé.
+- `tests/activity.test.cjs` — activité Discord : configuration publique sans secret, en-têtes iframe (`frame-ancestors` Discord), refus sans configuration ; connexion automatique par faux serveur Discord local (échange du code sans `redirect_uri`, profil `/users/@me`, création ou rattachement du compte, jeton `Bearer` + cookie partitionné, Socket.IO par jeton, liaison par e-mail, conflit d'e-mail, compte banni, erreurs Discord sans fuite de secret) ; connexion/inscription/déconnexion classiques en mode activité ; conservation de la commande d'entrée `PRIMARY_ENTRY_POINT` lors de l'enregistrement des commandes du bot.
 
 - `tests/production.test.cjs` — mise en production : base sans comptes de démo et admin créé depuis `ADMIN_*`, cookie `Secure` quand `COOKIE_SECURE=true`, refus de démarrer sans admin configuré, nettoyage `retire-demo` (contenu conservé, historique de démo supprimé, admin créé), création/réinitialisation d'admin, sauvegarde (copie intègre, audios, rétention `BACKUP_KEEP`).
 - `tests/bot.test.cjs` — bot Discord : commandes slash et configuration, mise en forme des messages (profil, classement, défis, récap, bienvenue), réponses aux interactions (réponses publiques ou éphémères, erreurs), client REST Discord (routes, flags éphémères, limite 429, erreurs), passerelle Discord simulée (IDENTIFY, heartbeat, reprise de session, intent refusé), API bot réelle et liaison par code à usage unique (hash, normalisation, expiration, réutilisation, conflit, compte banni), fenêtre horaire et récap hebdomadaire sans doublon.
 - `tests/shop.test.cjs` — boutique : migration d'une base existante (colonnes d'équipement, tables et catalogue de départ installé une seule fois), catalogue, achats (débit unique, transaction `shop`, points insuffisants, solde exact sans passage sous zéro, achat en double refusé), équipement automatique ou manuel par catégorie (titre, couleur, cadre), retrait, article non possédé ou mauvaise catégorie refusés, look exposé dans le classement et l'accueil public, CRUD administrateur avec validation, désactivation, article possédé toujours équipable, suppression protégée des articles achetés.
 - `tests/questions-import.test.cjs` — import en masse de questions : accès réservé aux administrateurs, refus des fichiers vides, trop volumineux (1 Mo), mal encodés, de format inconnu, sans colonnes obligatoires ou avec JSON invalide ; vérification CSV (guillemets, virgules, point-virgule, alias français, numéro ou texte de bonne réponse, difficulté et activation par défaut) sans écriture en base ; rapport d'erreurs ligne par ligne (question trop courte, propositions manquantes, bonne réponse ou difficulté invalide, doublon dans le fichier ou déjà présent dans le quiz) ; import atomique après confirmation, puis refus des doublons ; import JSON en tableau ou en objet `questions` avec `correct` ou `correctIndex`.
 
-Durée indicative : environ 150 secondes (le test temps réel attend les 5 manches). Code de sortie 0 si tout passe, non nul sinon.
+Durée indicative : environ 3 minutes (le test temps réel attend les 5 manches). Code de sortie 0 si tout passe, non nul sinon.
 
 Les tests API/caps/anti-triche/temps réel utilisent les données de démonstration générées dans une base temporaire (`SEED_DEMO=true` dans le serveur de test : 12 joueurs, 3 quiz, 8 défis, 5 extraits audio, niveau et points de Nova). Si ces données changent, certaines valeurs attendues sont à ajuster.
 
@@ -221,13 +222,13 @@ Les tests API/caps/anti-triche/temps réel utilisent les données de démonstrat
 - **Récompenses** : cases de la roulette (CRUD, poids, couleurs, limite journalière) et extraits du Blind Test (upload audio 10 Mo max ou URL, activation, difficulté).
 - **Boutique** : création, modification et suppression des articles (titres, couleurs de profil, cadres d'avatar), prix en points, rareté, ordre d'affichage, activation/désactivation, aperçu du rendu et nombre d'achats par article.
 - **Utilisateurs** : recherche, édition du nom, rôle, points, XP, suspension/désactivation (déconnexion immédiate, connexion bloquée).
-- **Discord** : configuration OAuth2, bot, test du jeton, documentation de l'API bot.
+- **Discord** : configuration OAuth2, bot, test du jeton, guide de configuration de l'activité Discord (URL Mapping, redirection `https://127.0.0.1`, commande d'entrée), documentation de l'API bot.
 - Toutes les routes `/api/admin/*` sont protégées côté serveur (`requireAdmin`) et renvoient 403 aux joueurs non administrateurs.
 
 ## Technique
 
 ### Stack
-- **Frontend** : React 19, Vite 7, React Router 7, Socket.IO Client, Lucide React, polices Fredoka et Nunito, CSS personnalisé responsive (thème cartoon). Les pages sont chargées à la demande (`React.lazy` + `Suspense`), y compris tout l'espace administrateur : le bundle initial ne contient que l'enveloppe de l'application.
+- **Frontend** : React 19, Vite 7, React Router 7, Socket.IO Client, Lucide React, polices Fredoka et Nunito, CSS personnalisé responsive (thème cartoon). Les pages sont chargées à la demande (`React.lazy` + `Suspense`), y compris tout l'espace administrateur : le bundle initial ne contient que l'enveloppe de l'application. Le SDK Discord (`@discord/embedded-app-sdk`) est importé à la demande uniquement quand le site tourne comme activité Discord.
 - **Backend** : Node.js, Express 5, Socket.IO 4, SQLite via `node:sqlite` (`DatabaseSync`), `bcryptjs`, `multer`, `dotenv`.
 
 ### Base de données
@@ -238,7 +239,8 @@ Chaque attribution de points/XP passe par `award()` dans `server/game.js` : mise
 ### Authentification et sécurité
 - Mots de passe hachés avec bcrypt ; sessions stockées en base avec jeton aléatoire hashé en SHA-256.
 - Mise en ligne derrière Caddy : HTTPS automatique (Let's Encrypt pour un domaine, autorité interne pour `localhost`), redirection HTTP vers HTTPS, en-tête HSTS sur les réponses HTTPS, `trust proxy` pour l'IP réelle du client. Node n'écoute que sur `127.0.0.1:3001`.
-- Cookie de session `fz_session` `httpOnly`, `SameSite=Lax`, 30 jours, attribut `Secure` dès que `COOKIE_SECURE=true` (obligatoire en production, le cookie est aussi effacé avec `Secure`). Les cookies OAuth Discord suivent la même option.
+- Cookie de session `fz_session` `httpOnly`, `SameSite=Lax`, 30 jours, attribut `Secure` dès que `COOKIE_SECURE=true` (obligatoire en production, le cookie est aussi effacé avec `Secure`). Les cookies OAuth Discord suivent la même option. Dans l'activité Discord, la session fonctionne aussi avec un cookie `Partitioned; SameSite=None; Secure` et un jeton renvoyé dans l'en-tête `Authorization: Bearer` (stocké en `sessionStorage`), car les cookies tiers de l'iframe Discord ne sont pas fiables.
+- En-têtes de sécurité : `Content-Security-Policy: frame-ancestors 'self' https://discord.com https://*.discord.com https://*.discordsays.com` autorise l'affichage du site dans l'iframe Discord (sans l'ouvrir à d'autres origines) ; les autres en-têtes de sécurité restent actifs.
 - Limitation de débit sur la connexion et l'inscription.
 - Validation stricte des entrées côté serveur, API JSON uniquement (pas de formulaires urlencoded), requêtes SQL paramétrées, en-têtes de sécurité, routes admin protégées, uploads audio filtrés par type MIME et taille, données publiques limitées aux champs utiles (aucun e-mail, identifiant Discord ou bio exposé sans authentification).
 
@@ -248,6 +250,20 @@ Configurable de deux façons :
 2. Via le fichier `.env` (voir `.env.example`), prioritaire sur les valeurs en base : `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET`, `DISCORD_REDIRECT_URI`, `DISCORD_GUILD_ID`, `DISCORD_INVITE_URL`. Les valeurs définies dans `.env` ne sont pas recopiées en base quand le formulaire d'administration est enregistré.
 
 URL de redirection à autoriser dans le portail développeur Discord : `https://localhost/api/auth/discord/callback` (ou `https://<ton-domaine>/api/auth/discord/callback`). Scopes utilisés : `identify email`. Comportement sans configuration : le bouton Discord redirige vers `/login?auth_error=discord_not_configured` avec un message clair. Un compte Discord est lié par `discord_id`, ou rattaché à un compte FunZone existant si l'e-mail Discord vérifié est identique. L'ID du serveur Discord (`DISCORD_GUILD_ID` / champ admin) est enregistré pour référence (nom du serveur communautaire, invitation du bot) ; il n'est pas vérifié lors de la connexion OAuth.
+
+### Activité Discord (jouer directement dans Discord)
+FunZone peut s'ouvrir comme **activité Discord** (application intégrée dans un salon vocal ou le lanceur d'applications). Aucune saisie d'e-mail ni de mot de passe : l'activité récupère automatiquement le compte Discord connecté, crée ou rattache le compte FunZone correspondant, puis affiche le tableau de bord. Toutes les fonctionnalités restent disponibles (quiz, mini-jeux, défis, salons en temps réel, boutique, administration selon le rôle).
+
+**Configuration unique dans le [portail développeur Discord](https://discord.com/developers/applications)** (même application que le bot et la connexion Discord) :
+1. **Activities** : active **Activities** et coche les plateformes prises en charge (Desktop, Web).
+2. **URL Mapping** : ajoute le préfixe `/` avec la cible `funzone.bl-host.fr` (ou ton domaine, **sans** `https://` et sans chemin `/api`). Tout le site (interface, API, Socket.IO) est ainsi servi dans l'iframe Discord.
+3. **OAuth2 → Redirects** : ajoute `https://127.0.0.1` (adresse exigée par Discord pour le SDK des activités intégrées). Garde aussi `https://funzone.bl-host.fr/api/auth/discord/callback` pour la connexion classique.
+4. **Commandes d'entrée** : dans **Activities**, ajoute une commande `PRIMARY_ENTRY_POINT` nommée par exemple « Lancer » (c'est l'entrée du lanceur d'applications). Le bot conserve cette commande lorsqu'il enregistre ses commandes slash (`/profil`, `/classement`, `/defis`, `/lier`).
+5. Côté FunZone : renseigne `DISCORD_CLIENT_ID` et `DISCORD_CLIENT_SECRET` (`.env` ou **Administration → Discord**), puis redémarre le serveur si tu as modifié `.env`. L'onglet **Administration → Discord** rappelle ces étapes et affiche le domaine à copier.
+
+**Lancement** : dans Discord, ouvre un salon vocal → bouton **Activités** (icône fusée) → FunZone, ou passe par le **lanceur d'applications** → « Lancer ». Le site se charge dans l'iframe Discord et la connexion est automatique.
+
+**Fonctionnement technique** : quand la page est servie depuis `*.discordsays.com` (ou avec les paramètres `frame_id` et `instance_id`), l'interface charge le SDK Discord, obtient un code d'autorisation (`identify email`), l'envoie à `POST /api/auth/discord/activity` qui l'échange contre un jeton Discord (sans `redirect_uri`, comme le demande le SDK), lit `/users/@me`, puis renvoie une session FunZone (`accessToken` + `sessionToken`). Le jeton de session est envoyé dans `Authorization: Bearer` et l'en-tête `X-FZ-Client: activity` pour l'API, et dans `auth.token` pour Socket.IO, avec en complément un cookie `Partitioned; SameSite=None; Secure`. En cas d'échec (Discord injoignable, configuration absente), l'activité affiche la page de connexion FunZone avec un message clair ; la connexion par e-mail ou par mot de passe y fonctionne aussi. Le site classique (hors Discord) n'utilise ni SDK ni jeton `Bearer` : rien ne change pour lui. `DISCORD_API_BASE` permet aux tests d'utiliser un faux serveur Discord local ; ne le définis pas en production.
 
 ### Architecture bot Discord et API bot
 Le bot peut lire et synchroniser les comptes via `/api/bot/*`, avec l'en-tête `Authorization: Bearer <jeton>` (jeton `BOT_API_TOKEN` si défini, sinon le jeton du bot Discord configuré). Sans jeton, l'API répond 503.
@@ -314,10 +330,10 @@ Le bot lit le `.env` du projet, se connecte à Discord, enregistre les commandes
 **Variables du bot** : `DISCORD_BOT_TOKEN` (obligatoire), `DISCORD_GUILD_ID`, `DISCORD_APPLICATION_ID` (facultatif, déduit du jeton), `FUNZONE_API_URL`, `FUNZONE_SITE_URL` (défaut : `FUNZONE_API_URL`), `FUNZONE_API_TOKEN`, `BOT_API_TOKEN`, `BOT_ANNOUNCE_CHANNEL_ID`, `BOT_WELCOME_CHANNEL_ID`, `BOT_MEMBER_INTENT` (`false`), `BOT_WEEKLY_ANNOUNCE` (`true`), `BOT_TIMEZONE` (`Europe/Paris`), `BOT_WEEKLY_DAY` (`1` = lundi … `7` = dimanche, défaut `7`), `BOT_WEEKLY_HOUR` (`18`). Voir `.env.example`.
 
 ### Multijoueur temps réel
-Socket.IO authentifie chaque connexion par le cookie de session. Les événements `room:join`, `room:state` et `room:answer` sont validés côté serveur (membre du salon, manche en cours, délai, réponse unique) ; le score est calculé à partir du temps de réponse serveur. Les parties en cours sont remises en salle d'attente si le serveur redémarre.
+Socket.IO authentifie chaque connexion par le cookie de session ou, dans l'activité Discord, par le jeton envoyé dans `auth.token`. Les événements `room:join`, `room:state` et `room:answer` sont validés côté serveur (membre du salon, manche en cours, délai, réponse unique) ; le score est calculé à partir du temps de réponse serveur. Les parties en cours sont remises en salle d'attente si le serveur redémarre.
 
 ### Variables d'environnement
-Copiez `.env.example` vers `.env` et adaptez : `PORT`, `HOST`, `NODE_ENV`, `DB_PATH`, `COOKIE_SECURE`, `FUNZONE_SITE_ADDRESS`, `FUNZONE_ACME_EMAIL`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `ADMIN_USERNAME`, `ADMIN_DISPLAY_NAME`, `SEED_DEMO`, `BACKUP_DIR`, `BACKUP_KEEP`, `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET`, `DISCORD_REDIRECT_URI`, `DISCORD_GUILD_ID`, `DISCORD_INVITE_URL`, `DISCORD_BOT_TOKEN`, `BOT_API_TOKEN`, `FUNZONE_API_URL`, `FUNZONE_SITE_URL`, `FUNZONE_API_TOKEN`, `DISCORD_APPLICATION_ID`, `BOT_ANNOUNCE_CHANNEL_ID`, `BOT_WELCOME_CHANNEL_ID`, `BOT_MEMBER_INTENT`, `BOT_WEEKLY_ANNOUNCE`, `BOT_TIMEZONE`, `BOT_WEEKLY_DAY`, `BOT_WEEKLY_HOUR`. Les variables `DISCORD_*` et `BOT_API_TOKEN` définies dans `.env` sont prioritaires sur la base et ne sont pas recopiées en base. Les identifiants `ADMIN_*` servent à la création initiale de l'admin, à `retire-demo` et de valeurs par défaut pour `npm run admin` (sauf `ADMIN_PASSWORD`, que `npm run admin` n'utilise pas : fournis `--password` ou laisse-le générer un mot de passe).
+Copiez `.env.example` vers `.env` et adaptez : `PORT`, `HOST`, `NODE_ENV`, `DB_PATH`, `COOKIE_SECURE`, `FUNZONE_SITE_ADDRESS`, `FUNZONE_ACME_EMAIL`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `ADMIN_USERNAME`, `ADMIN_DISPLAY_NAME`, `SEED_DEMO`, `BACKUP_DIR`, `BACKUP_KEEP`, `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET`, `DISCORD_REDIRECT_URI`, `DISCORD_GUILD_ID`, `DISCORD_INVITE_URL`, `DISCORD_BOT_TOKEN`, `BOT_API_TOKEN`, `FUNZONE_API_URL`, `FUNZONE_SITE_URL`, `FUNZONE_API_TOKEN`, `DISCORD_APPLICATION_ID`, `BOT_ANNOUNCE_CHANNEL_ID`, `BOT_WELCOME_CHANNEL_ID`, `BOT_MEMBER_INTENT`, `BOT_WEEKLY_ANNOUNCE`, `BOT_TIMEZONE`, `BOT_WEEKLY_DAY`, `BOT_WEEKLY_HOUR`. Les variables `DISCORD_*` et `BOT_API_TOKEN` définies dans `.env` sont prioritaires sur la base et ne sont pas recopiées en base. `DISCORD_API_BASE` est réservé aux tests (faux serveur Discord local) et ne doit pas être défini en production. Les identifiants `ADMIN_*` servent à la création initiale de l'admin, à `retire-demo` et de valeurs par défaut pour `npm run admin` (sauf `ADMIN_PASSWORD`, que `npm run admin` n'utilise pas : fournis `--password` ou laisse-le générer un mot de passe).
 
 ## Identité visuelle
 
@@ -352,7 +368,8 @@ bot/
                   commandes slash, récap hebdomadaire
 src/
   App.jsx         routes et protections
-  api.js          client API
+  api.js          client API (jeton d'activité Bearer + en-tête X-FZ-Client)
+  discordActivity.js  connexion automatique à l'activité Discord (SDK Embedded App)
   styles*.css     thème cartoon lumineux responsive (base, jeux, admin + surcharges cartoon)
   context/        AuthContext, ToastContext, LiveContext
   components/     Layout, UI, Logo, Avatar, Icon, DiscordIcon, ShopPreview
@@ -375,7 +392,7 @@ public/audio/blindtest/  clips audio libres de droits
 tests/
   helpers/server.cjs  serveur de test isolé (port libre, base temporaire), client HTTP à cookies
   *.test.cjs          API, plafonds, anti-triche, salons temps réel, notifications en direct,
-                      production, bot Discord, boutique, import de questions
+                      activité Discord, production, bot Discord, boutique, import de questions
 logs/              journaux des tâches (ignoré par git)
 backups/           sauvegardes horodatées (ignoré par git)
 data/             base SQLite et uploads audio (ignorés par git)
@@ -383,7 +400,8 @@ data/             base SQLite et uploads audio (ignorés par git)
 
 ## Remarques
 
-- La connexion Discord réelle et le bot nécessitent vos propres identifiants Discord (application dans le portail développeur) ; sans eux, l'application reste pleinement utilisable avec un compte FunZone classique.
+- La connexion Discord réelle, le bot et l'activité Discord nécessitent vos propres identifiants Discord (application dans le portail développeur) ; sans eux, l'application reste pleinement utilisable avec un compte FunZone classique.
+- Pour jouer depuis Discord, la configuration du portail (Activities activées, URL Mapping `/` vers le domaine, redirection `https://127.0.0.1`, commande d'entrée) reste à faire une fois dans le portail développeur : voir « Activité Discord » et **Administration → Discord**.
 - Change le mot de passe administrateur généré dans `.env` après la première connexion (`npm run admin -- --email <ton-email> --password '<nouveau-mot-de-passe>'`), puis retire `ADMIN_PASSWORD` de `.env` si tu ne souhaites plus le conserver sur le disque.
 - Les extraits du Blind Test fournis sont des créations originales générées par `scripts/generate-audio.js`. N'ajoutez que des extraits dont vous détenez les droits.
 - Les uploads audio sont stockés dans `data/uploads/audio` et servis sous `/uploads/audio/...`.

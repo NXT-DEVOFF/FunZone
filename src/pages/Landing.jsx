@@ -222,7 +222,7 @@ export default function Landing() {
             <div>
               <span className="eyebrow">Communauté</span>
               <h2>Ton serveur Discord mérite <span className="grad-text">sa propre arène.</span></h2>
-              <p>FunZone est pensée pour les communautés : compte Discord, invitations entre membres, salons de jeu en temps réel et API prête pour ton bot.</p>
+              <p>FunZone est pensée pour les communautés : compte Discord, invitations entre membres, salons de jeu en temps réel et API prête pour ton bot. Lance-la comme activité dans ton salon vocal Discord : chacun arrive connecté avec son compte Discord.</p>
             </div>
             <div className="community-actions">
               <Link to="/login" className="btn btn-primary btn-lg">Rejoindre l’arène <ArrowRight size={18} /></Link>

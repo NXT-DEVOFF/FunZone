@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect } from 'react';
 import { Link, Navigate, Outlet, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { Ban, LogOut } from 'lucide-react';
 import { useAuth } from './context/AuthContext.jsx';
+import { isDiscordActivityClient } from './api.js';
 import { LogoMark } from './components/Logo.jsx';
 import Layout from './components/Layout.jsx';
 import { Spinner } from './components/UI.jsx';
@@ -39,7 +40,7 @@ function Splash() {
   return (
     <div className="app-splash">
       <LogoMark size={64} />
-      <Spinner label="Chargement de FunZone…" />
+      <Spinner label={isDiscordActivityClient() ? 'Connexion à Discord…' : 'Chargement de FunZone…'} />
     </div>
   );
 }
@@ -79,9 +80,18 @@ function PageFallback() {
 }
 
 function HomeRoute() {
-  const { user, loading } = useAuth();
+  const { user, loading, activityActive } = useAuth();
   if (loading) return <Splash />;
   if (!user) {
+    // Dans une activité Discord, on affiche directement la connexion (ou l'erreur
+    // de connexion automatique) au lieu de la page publique.
+    if (activityActive) {
+      return (
+        <Suspense fallback={<Splash />}>
+          <Login />
+        </Suspense>
+      );
+    }
     return (
       <Suspense fallback={<Splash />}>
         <Landing />

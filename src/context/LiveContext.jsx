@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { api } from '../api.js';
+import { api, socketAuthOptions } from '../api.js';
 import { useAuth } from './AuthContext.jsx';
 import { useToast } from './ToastContext.jsx';
 
@@ -39,7 +39,8 @@ export function LiveProvider({ children }) {
       .then(({ io }) => {
         if (!active) return;
         // forceNew : connexion dédiée, distincte du socket utilisé par la page d'un salon.
-        socket = io({ withCredentials: true, forceNew: true });
+        // Dans une activité Discord, la session voyage en jeton (auth.token).
+        socket = io(socketAuthOptions({ forceNew: true }));
 
         socket.on('room:invites', (payload) => {
           if (!active) return;

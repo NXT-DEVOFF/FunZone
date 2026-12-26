@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import {
-  AlertTriangle, Bot, CheckCircle2, Code2, Copy, ExternalLink, KeyRound, Link2, LoaderCircle, RefreshCw,
-  Save, Send, ShieldCheck, Terminal, Users, XCircle,
+  AlertTriangle, Bot, CheckCircle2, Code2, Copy, ExternalLink, Gamepad2, KeyRound, Link2, LoaderCircle, RefreshCw,
+  Rocket, Save, Send, ShieldCheck, Terminal, Users, XCircle,
 } from 'lucide-react';
 import { api } from '../../api.js';
 import { useToast } from '../../context/ToastContext.jsx';
@@ -116,6 +116,7 @@ export default function AdminDiscord() {
   const env = settings.envOverrides || {};
   const callbackPreview = form.redirectUri.trim() || settings.callbackUrl;
   const botApiBase = `${window.location.origin}/api/bot`;
+  const activityHost = window.location.hostname;
 
   return (
     <div className="admin-section">
@@ -279,6 +280,41 @@ export default function AdminDiscord() {
           </button>
         </div>
       </form>
+
+      <section className="panel activity-panel">
+        <div className="panel-head">
+          <div>
+            <h2><Gamepad2 size={19} /> Activité Discord : jouer directement dans Discord</h2>
+            <p>Lance FunZone dans un salon vocal Discord. Les joueurs entrent dans l’arène et sont connectés automatiquement avec leur compte Discord, sans ressaisir de mot de passe.</p>
+          </div>
+        </div>
+        <div className="callback-box">
+          <div>
+            <span className="eyebrow"><Link2 size={13} /> Hôte public à mapper dans le portail (URL Mappings)</span>
+            <code>{activityHost}</code>
+          </div>
+          <button type="button" className="btn btn-secondary btn-sm" onClick={() => copy(activityHost, 'Hôte public')}><Copy size={14} /> Copier</button>
+        </div>
+        <div className="discord-steps">
+          <h3><Rocket size={17} /> Mise en place de l’activité</h3>
+          <ol>
+            <li>Portail développeur Discord → ton application → <strong>Activities</strong> : active <strong>Enable Activities</strong> et sélectionne les plateformes (Windows, macOS, Linux, Web…).</li>
+            <li><strong>URL Mappings</strong> : préfixe <code>/</code> → cible <code>{activityHost}</code> (sans <code>https://</code>). Toutes les routes (site, API, Socket.IO) passent par cette seule correspondance.</li>
+            <li><strong>OAuth2 → Redirects</strong> : ajoute <code>https://127.0.0.1</code> (en plus de l’URL de callback ci-dessus), puis enregistre.</li>
+            <li>Vérifie que le <strong>Client ID</strong> et le <strong>Client Secret</strong> sont renseignés ci-dessus ou dans <code>.env</code>.</li>
+            <li>Dans Discord : salon vocal → bouton <strong>Activités</strong> → <strong>FunZone</strong> (ou l’entrée « Lancer » de l’application).</li>
+          </ol>
+        </div>
+        <div className={`test-result ${settings.oauthConfigured ? 'ok' : 'info-note'}`}>
+          {settings.oauthConfigured ? <CheckCircle2 size={18} /> : <AlertTriangle size={17} />}
+          <span>
+            {settings.oauthConfigured
+              ? 'Connexion Discord prête : l’activité identifie automatiquement les joueurs.'
+              : 'Renseigne Client ID et Client Secret pour activer la connexion automatique de l’activité.'}
+            {' '}Le bot fourni conserve la commande d’entrée « Lancer » créée par Discord.
+          </span>
+        </div>
+      </section>
 
       <section className="panel bot-api-panel">
         <div className="panel-head">

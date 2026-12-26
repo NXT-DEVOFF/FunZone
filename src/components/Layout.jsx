@@ -58,7 +58,7 @@ function pageTitle(pathname) {
 }
 
 export default function Layout({ children }) {
-  const { user, logout } = useAuth();
+  const { user, logout, activityActive } = useAuth();
   const { invites } = useLive();
   const inviteCount = invites.length;
   const location = useLocation();
@@ -126,16 +126,20 @@ export default function Layout({ children }) {
           <div className="promo-icon"><DiscordIcon size={20} /></div>
           <strong>La communauté vit sur Discord</strong>
           <p>Retrouve les annonces, les soirées jeux et tes coéquipiers.</p>
-          <a className="btn btn-discord btn-sm btn-block" href="/api/auth/discord">
-            <DiscordIcon size={16} /> Connexion Discord
-          </a>
+          {activityActive ? (
+            <span className="promo-activity-tag"><DiscordIcon size={15} /> Activité Discord</span>
+          ) : (
+            <a className="btn btn-discord btn-sm btn-block" href="/api/auth/discord">
+              <DiscordIcon size={16} /> Connexion Discord
+            </a>
+          )}
           {inviteUrl && (
             <a className="promo-link" href={inviteUrl} target="_blank" rel="noreferrer">
               Rejoindre le serveur <ExternalLink size={12} />
             </a>
           )}
         </div>
-        <div className="sidebar-foot">FunZone · Saison 2026</div>
+        <div className="sidebar-foot">{activityActive ? 'FunZone · Activité Discord' : 'FunZone · Saison 2026'}</div>
       </aside>
 
       {open && <div className="sidebar-overlay" onClick={() => setOpen(false)} aria-hidden="true" />}

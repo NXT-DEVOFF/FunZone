@@ -46,7 +46,12 @@ app.disable('x-powered-by');
 
 app.use((req, res, next) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
-  res.setHeader('X-Frame-Options', 'DENY');
+  // Le site peut être intégré uniquement dans Discord (activité) ou sur lui-même :
+  // les autres sites ne peuvent pas l'afficher dans une iframe.
+  res.setHeader(
+    'Content-Security-Policy',
+    "frame-ancestors 'self' https://discord.com https://*.discord.com https://*.discordsays.com"
+  );
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
   res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
   // Derrière le proxy HTTPS (Caddy), req.secure vaut true grâce à X-Forwarded-Proto.

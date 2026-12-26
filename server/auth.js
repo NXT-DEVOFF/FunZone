@@ -47,18 +47,32 @@ function secureCookies() {
   return env('COOKIE_SECURE') === 'true';
 }
 
-function setSessionCookie(res, token) {
-  res.cookie(SESSION_COOKIE, token, {
-    httpOnly: true,
-    sameSite: 'lax',
-    secure: secureCookies(),
-    path: '/',
-    maxAge: SESSION_TTL_MS,
-  });
+function bearerFromHeader(header = '') {
+  const match = /^Bearer\s+(.+)$/i.exec(String(header || '').trim());
+  return match ? match[1].trim() : null;
 }
 
-function clearSessionCookie(res) {
-  res.clearCookie(SESSION_COOKIE, { httpOnly: true, sameSite: 'lax', secure: secureCookies(), path: '/' });
+// Requête venant de l'activité Discord (proxy *.discordsays.com) ou du client web de l'activité.
+function isActivityRequest(req) {
+  const host = String(req?.hostname || req?.headers?.host || '').split(':')[0].toLowerCase();
+  if (host.endsWith('.discordsays.com')) return true;
+  return String(req?.headers?.['x-fz-client'] || '').toLowerCase() === 'activity';
+}
+
+function sessionCookieOptions(req) {
+  if (isActivityRequest(req)) {
+    // Dans l'iframe Discord, le cookie doit être partitionné et SameSite=None.
+    return { httpOnly: true, sameSite: 'none', secure: true, partitioned: true, path: '/' };
+  }
+  return { httpOnly: true, sameSite: 'lax', secure: secureCookies(), path: '/' };
+}
+
+function setSessionCookie(res, token, req) {
+  res.cookie(SESSION_COOKIE, token, { ...sessionCookieOptions(req), maxAge: SESSION_TTL_MS });
+}
+
+function clearSessionCookie(res, req) {
+  res.clearCookie(SESSION_COOKIE, sessionCookieOptions(req));
 }
 
 function destroySession(token) {
@@ -84,7 +98,8 @@ function userFromCookieHeader(cookieHeader) {
 
 function attachUser(req, res, next) {
   const cookies = parseCookies(req.headers.cookie || '');
-  req.sessionToken = cookies[SESSION_COOKIE] || null;
+  // Jeton Bearer (activité Discord) prioritaire sur le cookie de session classique.
+  req.sessionToken = bearerFromHeader(req.headers.authorization) || cookies[SESSION_COOKIE] || null;
   req.user = userFromToken(req.sessionToken);
   if (req.user) {
     const last = req.user.last_seen_at ? Date.parse(req.user.last_seen_at) : 0;
@@ -135,6 +150,11 @@ function discordEnvOverrides() {
 // Jeton du bot Discord (env ou base), utilisé pour se connecter à Discord.
 function getDiscordBotToken() {
   return discordEnv('botToken') || getSetting('discord_bot_token') || null;
+}
+
+// Base de l'API Discord (surchargeable pour les tests avec un faux serveur local).
+function discordApiBase() {
+  return (env('DISCORD_API_BASE') || 'https://discord.com/api').replace(/\/+$/, '');
 }
 
 // Jeton accepté par /api/bot/* : BOT_API_TOKEN s'il est défini, sinon le jeton du bot Discord.
@@ -203,10 +223,13 @@ module.exports = {
   discordEnvOverrides,
   secureCookies,
   parseCookies,
+  bearerFromHeader,
+  isActivityRequest,
   createSession,
   setSessionCookie,
   clearSessionCookie,
   destroySession,
+  userFromToken,
   userFromCookieHeader,
   attachUser,
   requireAuth,
@@ -214,6 +237,7 @@ module.exports = {
   requireBot,
   getBotToken,
   getDiscordBotToken,
+  discordApiBase,
   getDiscordConfig,
   rateLimit,
   cleanString,
