@@ -24,9 +24,9 @@ export function ShopItemPreview({ item }) {
       <div className="shop-preview shop-preview-color">
         <span className="shop-color-swatch" style={{ background: color }} />
         <div className="shop-color-sample">
-          <span className="scs-avatar" style={{ background: `linear-gradient(135deg, ${color}, #0b1024)` }}>N</span>
+          <span className="scs-avatar" style={{ background: `color-mix(in srgb, ${color} 55%, #ffffff)` }}>N</span>
           <div>
-            <strong style={{ color }}>Nova</strong>
+            <strong className="scs-name-chip" style={{ background: `color-mix(in srgb, ${color} 32%, #ffffff)` }}>Nova</strong>
             <small>Couleur de profil</small>
           </div>
         </div>

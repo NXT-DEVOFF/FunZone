@@ -17,6 +17,13 @@ const KIND_META = {
   jackpot: { icon: 'trophy', label: 'Jackpot' },
 };
 
+// Palette pastel de la roue (l'ordre des cases reste celui configuré par l'administrateur).
+const WHEEL_COLORS = ['#ffcb45', '#ff9a7a', '#8fe0ff', '#c3b2ff', '#ffa6c9', '#8fe9c4', '#ffe08a', '#a9c8ff'];
+
+function wheelColor(index) {
+  return WHEEL_COLORS[((index % WHEEL_COLORS.length) + WHEEL_COLORS.length) % WHEEL_COLORS.length];
+}
+
 export default function Roulette() {
   const { setUser, user } = useAuth();
   const { toast } = useToast();
@@ -58,7 +65,7 @@ export default function Roulette() {
       const start = (acc / totalWeight) * 360;
       acc += Math.max(0, s.weight);
       const end = (acc / totalWeight) * 360;
-      return { ...s, index, start, end, center: (start + end) / 2, span: end - start };
+      return { ...s, color: wheelColor(index), index, start, end, center: (start + end) / 2, span: end - start };
     });
   }, [data?.slices]);
 
@@ -128,7 +135,7 @@ export default function Roulette() {
   const { slices, dailyLimit, spinsToday, spinsRemaining, history } = data;
   const canSpin = spinsRemaining > 0 && !spinning && slices.length > 0;
   const resultMeta = result ? KIND_META[result.slice.kind] || KIND_META.bonus : null;
-  const historyColor = (label) => slices.find((s) => s.label === label)?.color || '#7c3aed';
+  const historyColor = (label) => segments.find((s) => s.label === label)?.color || '#ffcb45';
 
   return (
     <div className="roulette-page">

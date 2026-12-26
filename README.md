@@ -227,7 +227,7 @@ Les tests API/caps/anti-triche/temps réel utilisent les données de démonstrat
 ## Technique
 
 ### Stack
-- **Frontend** : React 19, Vite 7, React Router 7, Socket.IO Client, Lucide React, polices Orbitron et Space Grotesk, CSS personnalisé responsive. Les pages sont chargées à la demande (`React.lazy` + `Suspense`), y compris tout l'espace administrateur : le bundle initial ne contient que l'enveloppe de l'application.
+- **Frontend** : React 19, Vite 7, React Router 7, Socket.IO Client, Lucide React, polices Fredoka et Nunito, CSS personnalisé responsive (thème cartoon). Les pages sont chargées à la demande (`React.lazy` + `Suspense`), y compris tout l'espace administrateur : le bundle initial ne contient que l'enveloppe de l'application.
 - **Backend** : Node.js, Express 5, Socket.IO 4, SQLite via `node:sqlite` (`DatabaseSync`), `bcryptjs`, `multer`, `dotenv`.
 
 ### Base de données
@@ -327,10 +327,10 @@ Copiez `.env.example` vers `.env` et adaptez : `PORT`, `HOST`, `NODE_ENV`, `DB_P
 
 Les fichiers de marque sont dans `branding/` :
 
-- `banner.png` — bannière 1280×640 (en-tête du README ; à téléverser dans **Settings → Social preview** du dépôt pour l'aperçu de partage GitHub) ;
-- `logo.png` — logo horizontal 1400×400 sur fond sombre ;
-- `logo-mark.svg` / `logo-mark.png` — emblème seul 512×512 ; sa copie dans `public/favicon.svg` sert de favicon à l'application ;
-- palette : violet `#8b5cf6`, indigo `#6366f1`, cyan `#22d3ee` sur fond nuit `#05060f`, typos Orbitron et Space Grotesk.
+- `banner.png` — bannière 1280×640 style cartoon (en-tête du README ; à téléverser dans **Settings → Social preview** du dépôt pour l'aperçu de partage GitHub) ;
+- `logo.png` — logo horizontal 1400×400 sur fond crème ;
+- `logo-mark.svg` / `logo-mark.png` — emblème seul 512×512 (éclair mascotte sur pastille soleil) ; sa copie dans `public/favicon.svg` sert de favicon à l'application ;
+- palette : encre bleu nuit `#1f2a4a`, crème `#fff7e8`, soleil `#ffcb45`, corail `#ff6b5a`, ciel `#2f7df6` / `#7fd4ff`, menthe `#2fcf9a`, violet `#7c5cff`, rose `#d93d8e` ; polices Fredoka (titres) et Nunito (texte) ; contours à l'encre, coins arrondis et ombres décalées.
 
 ## Structure du projet
 
@@ -353,7 +353,7 @@ bot/
 src/
   App.jsx         routes et protections
   api.js          client API
-  styles*.css     design sombre néon responsive (base, jeux, admin)
+  styles*.css     thème cartoon lumineux responsive (base, jeux, admin + surcharges cartoon)
   context/        AuthContext, ToastContext, LiveContext
   components/     Layout, UI, Logo, Avatar, Icon, DiscordIcon, ShopPreview
   pages/          Landing, Login, Home, Quiz, MiniGames, mini-jeux, Challenges,

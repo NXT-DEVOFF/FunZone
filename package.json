@@ -3,7 +3,9 @@
   "version": "1.0.0",
   "private": true,
   "description": "FunZone — plateforme de divertissement gaming pour une communauté Discord",
-  "engines": { "node": ">=22.5" },
+  "engines": {
+    "node": ">=22.5"
+  },
   "type": "commonjs",
   "scripts": {
     "dev": "concurrently -k -n API,WEB -c cyan,magenta \"node --watch server/index.js\" \"vite\"",
@@ -18,8 +20,8 @@
     "test": "node --test --test-reporter=spec --test-concurrency=1 tests/api.test.cjs tests/caps.test.cjs tests/anticheat.test.cjs tests/realtime.test.cjs tests/notifications.test.cjs tests/production.test.cjs tests/bot.test.cjs tests/shop.test.cjs tests/questions-import.test.cjs"
   },
   "dependencies": {
-    "@fontsource-variable/space-grotesk": "^5.2.8",
-    "@fontsource/orbitron": "^5.2.8",
+    "@fontsource-variable/fredoka": "^6.0.0",
+    "@fontsource-variable/nunito": "^6.0.0",
     "bcryptjs": "^3.0.3",
     "dotenv": "^17.2.3",
     "express": "^5.1.0",

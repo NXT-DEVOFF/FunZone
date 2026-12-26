@@ -1,0 +1,134 @@
+/* ==========================================================================
+   FUNZONE — Thème cartoon : administration
+   ========================================================================== */
+
+.admin-page { gap: 20px; }
+.admin-header { border-color: var(--ink); }
+.admin-header-glow { display: none; }
+.admin-header-copy h1 { font-weight: 700; }
+.admin-header-copy p { color: #4a5674; font-weight: 500; }
+.admin-header-badge { background: var(--sun-soft); border: 2px solid var(--ink); border-radius: 14px; color: #8a5400; font-weight: 700; }
+.admin-header-badge strong { color: var(--ink); }
+
+.admin-section-head h2 { font-weight: 700; }
+.admin-block-title h3 svg { color: var(--coral); }
+
+/* KPI & graphiques */
+.admin-kpi { border-color: var(--ink); }
+.admin-kpi::before { display: none; }
+.admin-kpi-ico { border: 2px solid var(--ink); border-radius: 13px; box-shadow: 0 2px 0 var(--ink); background: rgba(var(--tone-rgb), 0.2); }
+.admin-kpi small { color: var(--muted); font-weight: 600; }
+.admin-kpi strong { font-weight: 700; }
+.admin-kpi > div > span { color: var(--muted); font-weight: 600; }
+.admin-bar-value { color: #0b6f8f; }
+.admin-bar-track { background: #fff7e8; border: 2px solid var(--ink); border-radius: 12px; }
+.admin-bar-fill {
+  background: linear-gradient(180deg, #ffcb45, #ff9a3d);
+  border: 1.5px solid var(--ink);
+  border-bottom: none;
+  border-radius: 8px 8px 0 0;
+  box-shadow: none;
+}
+.admin-bar-col:nth-child(even) .admin-bar-fill { background: linear-gradient(180deg, #7fd4ff, #3ea2f6); }
+.admin-bar-marker { width: 11px; height: 11px; background: var(--coral); border: 2px solid var(--ink); box-shadow: none; }
+.admin-bar-tip { background: #fffdf8; border: 2px solid var(--ink); border-radius: 10px; box-shadow: 0 3px 0 var(--ink); font-weight: 600; }
+.admin-top-row { border-bottom: 2px dashed var(--border); }
+.admin-top-xp { color: #0b6f8f; }
+.admin-chart-foot { color: var(--muted); }
+.admin-quick h2 svg { color: #b87300; }
+.admin-quick-grid button { background: #fff7e8; border: 2px solid var(--ink); border-radius: 13px; color: var(--ink); font-weight: 700; }
+.admin-quick-grid button:hover { border-color: var(--ink); background: var(--sun-soft); color: var(--ink); box-shadow: 0 3px 0 var(--ink); transform: translateY(-2px); }
+.admin-quick-grid button svg { color: #b87300; }
+.admin-footer-note { color: var(--muted); font-weight: 600; }
+.admin-footer-note svg { color: #0e6b4e; }
+
+/* Tables */
+.admin-table-panel { border-radius: 22px; }
+.admin-table th { border-bottom: 2px solid var(--ink); color: var(--muted); font-family: var(--font-display); font-weight: 600; }
+.admin-table td { border-bottom: 1.5px dashed var(--border); color: var(--ink); }
+.admin-table tbody tr:hover { background: var(--sun-soft); }
+.admin-user-cell span { color: var(--muted); font-weight: 500; }
+.self-tag { background: var(--sun); border: 1.5px solid var(--ink); color: var(--ink); }
+.admin-mini-stats svg { color: var(--coral); }
+.admin-mini-stats span { color: var(--muted); font-weight: 600; }
+.admin-mini-stats strong { font-weight: 700; }
+
+/* Quiz & questions */
+.admin-quiz-card { border-color: var(--ink); }
+.admin-quiz-card:hover { border-color: var(--ink); box-shadow: 0 6px 0 #e9d9b9; }
+.aq-meta span { background: #fff7e8; border: 1.5px solid var(--border); color: var(--muted); border-radius: 9px; }
+.aq-meta strong { color: var(--ink); }
+.admin-question-card { border-color: var(--ink); }
+.aqc-option { background: #fff7e8; border: 1.5px solid var(--border); border-radius: 11px; }
+.aqc-option.correct { border: 2px solid #1fb586; background: var(--mint-soft); }
+.aqc-option.correct .opt-letter { background: #ffffff; border-color: var(--ink); color: #0e6b4e; }
+.aqc-option em { color: #0e6b4e; }
+.aqc-explanation { background: var(--sun-soft); border: 1.5px solid var(--ink); border-radius: 11px; }
+.aqc-explanation strong { color: #8a5400; }
+.option-edit-row { background: #fff7e8; border: 1.5px solid var(--border); border-radius: 13px; }
+.option-edit-row:hover { border-color: var(--ink); }
+.option-edit-row.correct { border: 2px solid #1fb586; background: var(--mint-soft); }
+.option-edit-row em { color: #0e6b4e; }
+
+/* Mini-jeux admin */
+.admin-game-card { border-color: var(--ink); }
+.admin-game-card::before { display: none; }
+.admin-game-card:hover { border-color: var(--ink); box-shadow: 0 6px 0 #e9d9b9; }
+.ag-icon { border: 2px solid var(--ink); background: rgba(var(--tone-rgb), 0.18); box-shadow: 0 2px 0 var(--ink); }
+.ag-tagline { font-family: var(--font-display); font-weight: 600; }
+.ag-stats > div { background: #fff7e8; border: 1.5px solid var(--border); border-radius: 11px; }
+.admin-riddle-card { border-color: var(--ink); }
+.arc-answers strong { color: #8a5400; }
+
+/* Défis admin */
+.admin-challenge-card { border-color: var(--ink); }
+.admin-challenge-card.scope-community { border-left: 4px solid #ffb52e; }
+.admin-challenge-card.scope-daily { border-left: 4px solid #25b6dd; }
+.admin-challenge-card.scope-weekly { border-left: 4px solid #7c5cff; }
+.acc-title-row h3 { font-family: var(--font-display); font-weight: 600; }
+.acc-meta code { border: 1.5px solid var(--ink); }
+
+/* Récompenses admin */
+.admin-limit-panel { border-color: var(--ink); }
+.admin-limit-panel h3 svg { color: #0b6f8f; }
+.admin-slice-card { border-color: var(--ink); }
+.slice-color-bar { width: 6px; }
+.slice-preview-dot { border: 2px solid var(--ink); box-shadow: none; color: #ffffff; text-shadow: 0 1px 2px rgba(31, 42, 74, 0.75); }
+.slice-title-row h3 { font-family: var(--font-display); font-weight: 600; }
+.color-input-row input[type='color'] { border: 2px solid var(--ink); border-radius: 12px; background: #ffffff; }
+.slice-preview-pill { border: 2px solid var(--ink); color: #ffffff; text-shadow: 0 1px 2px rgba(31, 42, 74, 0.75); box-shadow: none; }
+.admin-track-card { border-color: var(--ink); }
+.at-icon { border: 2px solid var(--ink); background: var(--pink-soft); color: #c2306f; box-shadow: 0 2px 0 var(--ink); }
+.admin-track-card h3 { font-family: var(--font-display); font-weight: 600; }
+.admin-audio { accent-color: #ff8a5c; }
+.file-field { border: 2px dashed var(--ink); background: #fff7e8; border-radius: 13px; }
+.file-field svg { color: #0b6f8f; }
+.file-field input[type='file']::file-selector-button { border: 2px solid var(--ink); background: var(--sun); color: var(--ink); font-family: var(--font-display); font-weight: 600; border-radius: 9px; }
+.track-audio-preview { background: #fff7e8; border: 2px solid var(--border); border-radius: 14px; }
+
+/* Paramètres Discord */
+.discord-status-card { border-color: var(--ink); }
+.discord-status-card::before { display: none; }
+.discord-status-card.ok .ds-icon, .discord-status-card.warn .ds-icon, .discord-status-card.neutral .ds-icon { border: 2px solid var(--ink); box-shadow: 0 2px 0 var(--ink); }
+.discord-status-card.ok .ds-icon { background: var(--mint-soft); color: #0e6b4e; }
+.discord-status-card.warn .ds-icon { background: var(--sun-soft); color: #a86200; }
+.discord-status-card.neutral .ds-icon { background: var(--sky-soft); color: #0b6f8f; }
+.discord-status-card small { color: var(--muted); font-weight: 700; }
+.discord-status-card strong { font-weight: 700; }
+.callback-box, .discord-test-box { background: #fff7e8; border: 2px dashed var(--ink); border-radius: 14px; }
+.discord-test-box { border-style: solid; border-color: var(--border); }
+.env-tag { background: var(--sun-soft); border: 1.5px solid var(--ink); color: #8a5400; }
+.test-result.ok { background: var(--mint-soft); border: 2px solid var(--ink); color: #0e6b4e; }
+.test-result.ko { background: #ffe5e3; border: 2px solid var(--ink); color: #7f1d1d; }
+.test-result.info-note { background: var(--sun-soft); border: 1.5px solid var(--ink); color: #8a5400; }
+.discord-steps h3 svg { color: #5532c8; }
+.discord-steps a { color: #1c5fb8; font-weight: 700; }
+.admin-save-bar { border-color: var(--ink); }
+.admin-save-bar > span svg { color: #b87300; }
+
+.bot-api-url { background: #fff7e8; border: 2px dashed var(--ink); border-radius: 14px; }
+.bot-auth-chip { background: var(--sun-soft); border: 1.5px solid var(--ink); color: #8a5400; }
+.method { border: 2px solid var(--ink); font-family: var(--font-display); font-weight: 600; border-radius: 8px; }
+.method.get { background: var(--sky-soft); color: #0b6f8f; }
+.method.post { background: var(--mint-soft); color: #0e6b4e; }
+.bot-api-panel pre { border: 2px solid var(--ink); border-radius: 14px; background: #fffdf8; }

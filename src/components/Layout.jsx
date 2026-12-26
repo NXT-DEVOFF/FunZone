@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
-  Bell, Brain, Circle, ExternalLink, Gamepad2, LayoutDashboard, LogOut, Menu, Music2, ShieldCheck,
+  Bell, Brain, CircleDot, ExternalLink, Gamepad2, LayoutDashboard, LogOut, Menu, Music2, ShieldCheck,
   ShoppingBag, Sparkles, Target, Trophy, User, Users, X, Zap,
 } from 'lucide-react';
 import Logo from './Logo.jsx';
@@ -20,7 +20,7 @@ const NAV_GROUPS = [
       { to: '/quiz', label: 'Quiz', icon: Brain },
       { to: '/mini-jeux', label: 'Mini-jeux', icon: Gamepad2 },
       { to: '/blind-test', label: 'Blind Test', icon: Music2 },
-      { to: '/roulette', label: 'Roulette de défis', icon: Circle },
+      { to: '/roulette', label: 'Roulette de défis', icon: CircleDot },
     ],
   },
   {
