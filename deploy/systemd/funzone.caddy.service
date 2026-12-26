@@ -1,0 +1,16 @@
+[Unit]
+Description=FUNZONE - reverse proxy HTTPS Caddy
+After=network-online.target funzone.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+Environment=FUNZONE_SITE_ADDRESS=localhost
+EnvironmentFile=-/opt/funzone/.env
+ExecStart=/usr/bin/caddy run --config /opt/funzone/deploy/Caddyfile --adapter caddyfile
+Restart=always
+RestartSec=3
+AmbientCapabilities=CAP_NET_BIND_SERVICE
+
+[Install]
+WantedBy=multi-user.target

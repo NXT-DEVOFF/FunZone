@@ -1,0 +1,21 @@
+# Reverse proxy HTTPS de FUNZONE.
+# Les variables FUNZONE_SITE_ADDRESS et PORT sont lues dans .env (Caddy --envfile .env).
+# FUNZONE_SITE_ADDRESS=localhost            -> HTTPS local, certificat interne Caddy
+#   (Windows : lancer scripts\windows\trust-caddy.cmd après le premier démarrage du proxy)
+# FUNZONE_SITE_ADDRESS=funzone.exemple.fr   -> certificat Let's Encrypt automatique (DNS + ports 80/443)
+# Le serveur Node reste sur 127.0.0.1:3001 et n'est jamais exposé directement.
+
+{
+	admin off
+	skip_install_trust
+}
+
+{$FUNZONE_SITE_ADDRESS:localhost} {
+	encode zstd gzip
+	reverse_proxy 127.0.0.1:{$PORT:3001} {
+		header_up X-Real-IP {remote_host}
+	}
+	header {
+		-Server
+	}
+}

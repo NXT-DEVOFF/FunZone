@@ -1,0 +1,11 @@
+[Unit]
+Description=FUNZONE - sauvegarde de la base SQLite et des audios
+After=funzone.service
+
+[Service]
+Type=oneshot
+User=funzone
+WorkingDirectory=/opt/funzone
+EnvironmentFile=/opt/funzone/.env
+ExecStart=/usr/bin/node scripts/backup.js
+Nice=10

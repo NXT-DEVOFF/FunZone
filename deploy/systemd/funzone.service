@@ -1,0 +1,18 @@
+[Unit]
+Description=FUNZONE - serveur Node (API + interface)
+After=network.target
+
+[Service]
+Type=simple
+User=funzone
+WorkingDirectory=/opt/funzone
+EnvironmentFile=/opt/funzone/.env
+ExecStart=/usr/bin/node server/index.js
+Restart=always
+RestartSec=3
+KillSignal=SIGTERM
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
