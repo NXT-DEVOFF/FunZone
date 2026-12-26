@@ -77,13 +77,13 @@ Le service `funzone` redémarre automatiquement (`Restart=always`), Caddy lit `.
 
 ### 3 ter. LumenWEB (Pterodactyl : nginx + PHP, accès SFTP uniquement)
 
-L'œuf LumenWEB démarre nginx + PHP-FPM sur le port alloué (27204 dans notre cas) et ne propose pas de SSH. Node 24, npm, nginx et PHP-FPM sont présents dans l'image. Les fichiers `deploy/lumenweb/` adaptent FUNZONE à cet environnement :
+L'œuf LumenWEB démarre nginx + PHP-FPM sur le port alloué par l'hébergeur et ne propose pas de SSH. Node 24, npm, nginx et PHP-FPM sont présents dans l'image. Les fichiers `deploy/lumenweb/` adaptent FUNZONE à cet environnement :
 
-- `nginx.conf` : reverse proxy de tout le site (interface compilée, API, uploads, Socket.IO) vers `127.0.0.1:3001`, avec `error_page` vers le script de démarrage PHP si Node ne répond pas. Les lignes `listen 27204;` et `root /home/container/webroot;` sont réécrites par LumenWEB au démarrage du conteneur : ne pas les supprimer.
+- `nginx.conf` : reverse proxy de tout le site (interface compilée, API, uploads, Socket.IO) vers `127.0.0.1:3001`, avec `error_page` vers le script de démarrage PHP si Node ne répond pas. Les lignes `listen <port>;` et `root /home/container/webroot;` sont réécrites par LumenWEB au démarrage du conteneur : ne pas les supprimer.
 - `remote-boot.php` : appelé par nginx quand Node est arrêté ; il lance le superviseur, attend que Node réponde puis renvoie la requête (307). Après un redémarrage du conteneur, la première visite relance donc FUNZONE automatiquement, sans accès au panneau.
 - `launcher.sh` : superviseur (verrou `flock`) qui relance Node 3 s après un arrêt, supervise aussi le bot Discord (`node bot/index.js`, journal `logs/bot.log`, relance 3 s après un arrêt) et lance une sauvegarde 5 min après le démarrage puis toutes les 24 h.
 
-**Accès direct et HTTPS** : sur cette allocation, `http://node.astraheberg.fr:27204` sert le site en HTTP non chiffré : le mot de passe administrateur et le cookie de session y circulent en clair sur le réseau. Utilise un mot de passe dédié à ce serveur (c'est le cas de `ADMIN_PASSWORD` dans son `.env`, protégé par `chmod 600`) et évite cet accès direct pour te connecter. En production, le site passe par un tunnel Cloudflare (`funzone.bl-host.fr`, HTTPS) : renseigner `DOMAIN` dans les variables du panneau ne suffit pas, il faut aussi avoir fait `cloudflared login` dans la console du serveur (fichier `.cloudflared/cert.pem`) ; sans ce prérequis, renseigner `DOMAIN` peut bloquer le démarrage du conteneur. Avec le tunnel actif, mets `COOKIE_SECURE=true` dans `.env` et redémarre Node (ou le conteneur).
+**Accès direct et HTTPS** : l'adresse directe du conteneur (`http://<hôte>:<port>`) sert le site en HTTP non chiffré : le mot de passe administrateur et le cookie de session y circulent en clair sur le réseau. Utilise un mot de passe dédié à ce serveur (c'est le cas de `ADMIN_PASSWORD` dans son `.env`, protégé par `chmod 600`) et évite cet accès direct pour te connecter. En production, le site passe par un tunnel Cloudflare (`funzone.bl-host.fr`, HTTPS) : renseigner `DOMAIN` dans les variables du panneau ne suffit pas, il faut aussi avoir fait `cloudflared login` dans la console du serveur (fichier `.cloudflared/cert.pem`) ; sans ce prérequis, renseigner `DOMAIN` peut bloquer le démarrage du conteneur. Avec le tunnel actif, mets `COOKIE_SECURE=true` dans `.env` et redémarre Node (ou le conteneur).
 
 **Discord et bot sur LumenWEB** : renseigne dans `.env` `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET`, `DISCORD_REDIRECT_URI=https://funzone.bl-host.fr/api/auth/discord/callback`, `DISCORD_BOT_TOKEN`, `DISCORD_GUILD_ID` (recommandé), `FUNZONE_API_URL=http://127.0.0.1:3001` et `FUNZONE_SITE_URL=https://funzone.bl-host.fr`. Le bot lit ce même `.env` ; `launcher.sh` le démarre et le relance avec le site (journal `logs/bot.log`).
 
@@ -109,7 +109,7 @@ cp deploy/lumenweb/nginx.conf /home/container/config/nginx.conf
 /usr/sbin/nginx -s reload -c /home/container/config/nginx.conf
 ```
 
-Le site est alors joignable sur `http://node.astraheberg.fr:27204` ; avec le tunnel Cloudflare, utilise `https://funzone.bl-host.fr`. Si `nginx.conf` est rechargé sans que Node tourne, la première requête répond 307 puis 200 après le démarrage automatique (environ une seconde). Journaux : `/home/container/funzone/logs/server.log`, `bot.log`, `launcher.log`, `backup.log` ; sauvegardes : `/home/container/funzone/backups/` ; configuration nginx d'origine conservée dans `/home/container/config/nginx.conf.lumenweb.bak`.
+Le site est alors joignable sur l'adresse HTTP directe du conteneur ; avec le tunnel Cloudflare, utilise `https://funzone.bl-host.fr`. Si `nginx.conf` est rechargé sans que Node tourne, la première requête répond 307 puis 200 après le démarrage automatique (environ une seconde). Journaux : `/home/container/funzone/logs/server.log`, `bot.log`, `launcher.log`, `backup.log` ; sauvegardes : `/home/container/funzone/backups/` ; configuration nginx d'origine conservée dans `/home/container/config/nginx.conf.lumenweb.bak`.
 
 ### Sauvegardes et restauration
 
@@ -327,9 +327,9 @@ Copiez `.env.example` vers `.env` et adaptez : `PORT`, `HOST`, `NODE_ENV`, `DB_P
 
 Les fichiers de marque sont dans `branding/` :
 
-- `banner.png` — bannière 1280×640 (en-tête du README et aperçu social GitHub) ;
+- `banner.png` — bannière 1280×640 (en-tête du README ; à téléverser dans **Settings → Social preview** du dépôt pour l'aperçu de partage GitHub) ;
 - `logo.png` — logo horizontal 1400×400 sur fond sombre ;
-- `logo-mark.svg` / `logo-mark.png` — emblème seul 512×512 (icône, favicon de l'application) ;
+- `logo-mark.svg` / `logo-mark.png` — emblème seul 512×512 ; sa copie dans `public/favicon.svg` sert de favicon à l'application ;
 - palette : violet `#8b5cf6`, indigo `#6366f1`, cyan `#22d3ee` sur fond nuit `#05060f`, typos Orbitron et Space Grotesk.
 
 ## Structure du projet
