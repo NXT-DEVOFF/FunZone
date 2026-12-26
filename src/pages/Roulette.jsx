@@ -17,11 +17,15 @@ const KIND_META = {
   jackpot: { icon: 'trophy', label: 'Jackpot' },
 };
 
-// Palette pastel de la roue (l'ordre des cases reste celui configuré par l'administrateur).
-const WHEEL_COLORS = ['#ffcb45', '#ff9a7a', '#8fe0ff', '#c3b2ff', '#ffa6c9', '#8fe9c4', '#ffe08a', '#a9c8ff'];
-
-function wheelColor(index) {
-  return WHEEL_COLORS[((index % WHEEL_COLORS.length) + WHEEL_COLORS.length) % WHEEL_COLORS.length];
+// La roue garde les couleurs configurées par l'administrateur, éclaircies en pastel
+// pour rester lisibles avec le thème cartoon (texte encre sur les étiquettes).
+function pastelColor(hex, weight = 0.55) {
+  const match = /^#?([0-9a-f]{6})$/i.exec(String(hex || '').trim());
+  if (!match) return '#ffcb45';
+  const value = parseInt(match[1], 16);
+  const mix = (channel, target) => Math.round(channel * weight + target * (1 - weight));
+  const toHex = (v) => v.toString(16).padStart(2, '0');
+  return `#${toHex(mix((value >> 16) & 255, 255))}${toHex(mix((value >> 8) & 255, 253))}${toHex(mix(value & 255, 248))}`;
 }
 
 export default function Roulette() {
@@ -65,7 +69,7 @@ export default function Roulette() {
       const start = (acc / totalWeight) * 360;
       acc += Math.max(0, s.weight);
       const end = (acc / totalWeight) * 360;
-      return { ...s, color: wheelColor(index), index, start, end, center: (start + end) / 2, span: end - start };
+      return { ...s, color: pastelColor(s.color), index, start, end, center: (start + end) / 2, span: end - start };
     });
   }, [data?.slices]);
 

@@ -117,7 +117,7 @@
 .quiz-points-info svg { color: #b87300; }
 .quiz-card { border-color: var(--ink); }
 .quiz-card::before { display: none; }
-.quiz-question-label { color: var(--coral); }
+.quiz-question-label { color: var(--coral-ink); }
 .quiz-question-label svg { color: var(--coral); }
 .timer-track { stroke: #f1e7d4; stroke-width: 6; }
 .timer-ring { stroke: var(--blue); stroke-width: 6; filter: none; }
@@ -510,6 +510,8 @@
 .room-header-left h1 { font-weight: 700; }
 .reconnect-banner { background: var(--sun-soft); border: 2px solid var(--ink); color: #8a5400; font-weight: 600; }
 .room-info-panel h2 svg, .room-invite-panel h2 svg, .room-live-panel h2 svg, .room-format-panel p svg { color: var(--coral); }
+.live-player-row .avatar { flex: 0 0 auto; }
+.live-player-row span { color: var(--ink); }
 .room-info-list > div { border-bottom: 2px dashed var(--border); }
 .room-waiting { background: var(--sky-soft); border: 2px solid var(--ink); color: #23395c; }
 .room-invite-code { background: #fff7e8; border: 2px dashed var(--ink); border-radius: 13px; }
@@ -694,6 +696,11 @@
 .profile-title-badge.rarity-rare { background: var(--sky-soft); border-color: var(--ink); color: #0b6f8f; }
 .profile-title-badge.rarity-epic { background: var(--grape-soft); border-color: var(--ink); color: #5532c8; }
 .profile-title-badge.rarity-legendary { background: var(--sun); border-color: var(--ink); color: var(--ink); box-shadow: 0 2px 0 var(--ink); }
+.shop-rarity { border: 2px solid var(--ink); border-radius: 999px; font-family: var(--font-display); font-weight: 600; }
+.shop-rarity.rarity-common { background: #f4eee2; border-color: var(--ink); color: var(--ink); }
+.shop-rarity.rarity-rare { background: var(--sky-soft); border-color: var(--ink); color: #0b6f87; }
+.shop-rarity.rarity-epic { background: var(--grape-soft); border-color: var(--ink); color: #5532c8; }
+.shop-rarity.rarity-legendary { background: var(--sun); border-color: var(--ink); color: var(--ink); }
 .pq-card { background: #fff7e8; border: 2px solid var(--ink); border-radius: 15px; }
 .pq-icon { border: 2px solid var(--ink); background: var(--grape-soft); color: #5532c8; }
 .pq-card.points .pq-icon { background: var(--sun-soft); border-color: var(--ink); color: #a86200; }

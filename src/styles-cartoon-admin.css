@@ -132,3 +132,10 @@
 .method.get { background: var(--sky-soft); color: #0b6f8f; }
 .method.post { background: var(--mint-soft); color: #0e6b4e; }
 .bot-api-panel pre { border: 2px solid var(--ink); border-radius: 14px; background: #fffdf8; }
+
+@media (max-width: 960px) {
+  .admin-grid.two { grid-template-columns: minmax(0, 1fr); }
+  .admin-grid > * { min-width: 0; }
+  .admin-side-stack { min-width: 0; }
+  .admin-bar-tip { display: none; }
+}
